@@ -144,7 +144,9 @@ while true
 
     if (alpha == 0) && (r > 1)
         status_msg = 'stalled_regularization';
-        if rel_resid > 10 * tol
+        % Accept only a finite residual within 10*tol (upstream test);
+        % ~(x <= y) also flags a NaN residual as a failure.
+        if ~(rel_resid <= 10 * tol)
             flag_N = 1;
         end
         break;
@@ -162,7 +164,7 @@ while true
 
     %% Check maximum iterations.
     if isnan(rel_resid) || (it == it_newt_max)
-        if rel_resid > 10 * tol
+        if ~(rel_resid <= 10 * tol)  % NaN -> failure
             flag_N = 1;
         end
         if isnan(rel_resid)

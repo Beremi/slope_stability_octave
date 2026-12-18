@@ -410,16 +410,21 @@ classdef CONSTITUTIVE < handle
             obj.n_Q = numel(Q_flat);
 
             % Elastic constitutive entries  DS_elast  (n_strain^2 x n_int)
-            IOTA = [1;1;1; zeros(obj.n_strain - 3, 1)];
-            VOL  = IOTA * IOTA';
-            if obj.n_strain == 6       % 3D
-                DEV = diag([1,1,1, 0.5, 0.5, 0.5]) - VOL / 3;
-            elseif obj.n_strain == 3   % 2D
-                DEV = diag([1,1, 0.5]) - VOL / 3;
+            % Same formulas as ASSEMBLY.elastic_stiffness_matrix_2D/_3D, so
+            % that r*V_elast_QQ reproduces r*K_elast(Q,Q) of upstream.
+            if obj.n_strain == 6       % 3D: strain = [e11 e22 e33 g12 g23 g13]
+                IOTA = [1;1;1;0;0;0];
+                VOL  = IOTA * IOTA';
+                DEV  = diag([1,1,1, 0.5, 0.5, 0.5]) - VOL / 3;
+                obj.DS_elast = 2 * DEV(:) * obj.shear + VOL(:) * obj.bulk;
+            elseif obj.n_strain == 3   % 2D plane strain: strain = [e11 e22 g12]
+                IOTA  = [1;1;0];       % (was [1;1;1]: wrong volumetric part)
+                VOL   = IOTA * IOTA';
+                IDENT = diag([1, 1, 0.5]);
+                obj.DS_elast = VOL(:) * obj.lame + 2 * IDENT(:) * obj.shear;
             else
                 error('Unsupported n_strain = %d', obj.n_strain);
             end
-            obj.DS_elast = 2 * DEV(:) * obj.shear + VOL(:) * obj.bulk;
 
             % Build elastic K(Q,Q) to get the maximal sparsity pattern.
             vD_e = obj.vD_pre(:) .* obj.DS_elast(:);

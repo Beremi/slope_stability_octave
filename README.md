@@ -6,6 +6,8 @@ This repository contains **MATLAB-compatible** scripts for analyzing **slope sta
 
 The project is now set up for a **fully open-source Linux workflow** through the included **devcontainer / GitHub Codespaces** environment. That workflow builds a local **GNU Octave + OpenBLAS + librsb + HYPRE + MEX + Jupyter** stack inside the repository, so the main demos, notebooks, and HYPRE-based solver path can run **without a MATLAB license**. Native MATLAB usage remains supported as an optional path.
 
+This is the companion GNU Octave implementation of the MATLAB code [sysala/slope_stability](https://github.com/sysala/slope_stability), which includes this repository as a git submodule. Release 1.0.0 is on par with MATLAB release 1.0.0, including the surface-load (Neumann boundary) drivers.
+
 ---
 
 ## Open-Source Quick Start
@@ -51,11 +53,11 @@ slope_stability/            ← Main MATLAB/Octave code
   slope_stability_*.m         Demo/driver scripts (2D/3D, LL/SSR)
   SIOPT_*.m                   Scripts for SIOPT paper experiments
   *.ipynb                     Jupyter notebook demos
-  +ASSEMBLY/                  Stiffness matrix assembly (+ mex/ sources)
+  +ASSEMBLY/                  Stiffness matrix, volume and surface (traction/Neumann) load assembly (+ mex/ sources)
   +CONSTITUTIVE_PROBLEM/      Material model & yield criteria (+ mex/ sources)
   +CONTINUATION/              Continuation strategies
   +LINEAR_SOLVERS/            Iterative solvers & preconditioners (+ mex/ sources)
-  +MESH/                      Mesh generation (2D) and loading (3D)
+  +MESH/                      Mesh generation (2D, 3D incl. *_n variants with Neumann boundary) and loading (3D)
   +NEWTON/                    Newton solvers for nonlinear systems
   +SEEPAGE/                   Seepage/flow subproblem
   +VIZ/                       Visualization
@@ -100,9 +102,13 @@ Main scripts are located directly in the 'slope_stability' root:
 - `slope_stability_2D_homo_SSR.m`
 - `slope_stability_2D_Kozinec_LL.m`
 - `slope_stability_3D_homo_SSR.m`
+- `slope_stability_2D_homo_SSR_surface_load.m`
+- `slope_stability_3D_homo_SSR_surface_load.m`
 - etc.
 
 Each script corresponds to a different setting (2D/3D, homogeneous/heterogeneous, LL/SSR method).
+
+The `*_surface_load` scripts solve the homogeneous SSR benchmark with an additional constant normal traction (nonhomogeneous **Neumann boundary condition**) on the top of the body behind the slope crest. They use the generated uniform meshes `MESH.mesh_P1_2D_n`, `MESH.mesh_P2_2D_n`, `MESH.mesh_P1_3D_n`, `MESH.mesh_P2_3D_n` (which also return the loaded boundary `neumann`; the mesh density is the integer `N_h = 1/h`) and assemble the traction vector by `ASSEMBLY.vector_traction_n_2D` / `ASSEMBLY.vector_traction_n_3D` with the surface quadrature (`ASSEMBLY.quadrature_surface_2D/3D`) and surface basis functions (`ASSEMBLY.local_basis_surface_2D/3D`). The load vector passed to the continuation methods is then `f = f_V + f_t`.
 
 ---
 
@@ -304,7 +310,7 @@ octave-cli --eval "LINEAR_SOLVERS.build_hypre_boomeramg_mex();"
 ---
 ## �📌 Features
 
-These codes are focused on the solution of slope stability problems in 2D and 3D by the shear strength reduction (SSR) and limit load methods. The presented solution concept build on Davis' modifications of the methods, standard finite elements and advanced continuation techniques combined with Newton-like solvers. In particular, one can choose DAVIS A, B or C approach, P1 or P2 elements and different continutation techniques. The available folders contain various 2D and 3D problems with either homogeneous or heterogeneous geometries and will be completed stepwisely. 
+These codes are focused on the solution of slope stability problems in 2D and 3D by the shear strength reduction (SSR) and limit load methods. The presented solution concept build on Davis' modifications of the methods, standard finite elements and advanced continuation techniques combined with Newton-like solvers. In particular, one can choose DAVIS A, B or C approach, P1 or P2 elements and different continutation techniques. Besides gravity (volume) loads, constant normal surface tractions (nonhomogeneous Neumann boundary conditions) can be prescribed, see the `*_surface_load` scripts. The available folders contain various 2D and 3D problems with either homogeneous or heterogeneous geometries and will be completed stepwisely. 
 
 
 ---

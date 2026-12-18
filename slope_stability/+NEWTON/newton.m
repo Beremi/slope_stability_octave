@@ -136,9 +136,7 @@ while true
 
     if (alpha == 0) && (r > 1)
         status_msg = 'stalled_regularization';
-        if rel_resid > 10 * tol
-            flag_N = 1;
-        end
+        flag_N = 1;  % Not converged (same as upstream: no 10*tol acceptance).
         break;
     end
 
@@ -151,9 +149,7 @@ while true
 
     % Check for divergence or maximum iterations.
     if isnan(rel_resid) || (it == it_newt_max)
-        if rel_resid > 10 * tol
-            flag_N = 1;
-        end
+        flag_N = 1;  % Not converged / diverged (same as upstream).
         if isnan(rel_resid)
             status_msg = 'nan_residual';
         else

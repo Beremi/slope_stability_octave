@@ -2,7 +2,7 @@ function [pw, grad_p, mater_sat]=seepage_problem_3D...
     (coord,elem,Q_w,pw_D,grho,conduct0,HatP,DHatP1,DHatP2,DHatP3,WF,linear_system_solver)
 
 if nargin < 12 || isempty(linear_system_solver)
-    linear_system_solver = local_default_hypre_solver(Q_w, coord);
+    linear_system_solver = local_default_solver();
 end
 
 % number of nodes, elements, etc.
@@ -86,15 +86,11 @@ linear_system_solver.A_orthogonalize(A);
 [x, ~] = linear_system_solver.solve(A, b);
 end
 
-function linear_system_solver = local_default_hypre_solver(Q_w, coord)
-solver_type = 'DFGMRES_HYPRE_BOOMERAMG';
-linear_solver_tolerance = 1e-8;
-linear_solver_maxit = 400;
-deflation_basis_tolerance = 1e-8;
-linear_solver_printing = 0;
-boomeramg_opts = struct('threads', 16, 'print_level', 0, ...
-    'use_as_preconditioner', true);
-linear_system_solver = LINEAR_SOLVERS.set_linear_solver(solver_type, ...
-    linear_solver_tolerance, linear_solver_maxit, ...
-    deflation_basis_tolerance, linear_solver_printing, Q_w, coord, boomeramg_opts);
+function linear_system_solver = local_default_solver()
+% Default flow solver when none is passed: sparse direct backslash, i.e. the
+% upstream MATLAB behaviour (SEEPAGE.newton_flow uses K\f).  It needs no
+% HYPRE MEX build.  Drivers may pass an iterative solver explicitly, e.g.
+% LINEAR_SOLVERS.set_linear_solver('DFGMRES_HYPRE_BOOMERAMG', ...) as in the
+% 3D seepage drivers.
+linear_system_solver = LINEAR_SOLVERS.DIRECT_BACKSLASH();
 end

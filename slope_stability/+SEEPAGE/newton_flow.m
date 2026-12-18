@@ -1,13 +1,12 @@
 function pw = newton_flow(pw_init, conduct0, Q_w, weight, Bw, C, K_D, wc, ...
     elem, coord, HatP, WF, eps_int, grho, it_max, tol, linear_system_solver)
 %--------------------------------------------------------------------------
-% newton_flow applies a damped Newton method to the nonlinear unconfined
-% seepage problem.
+% newton_flow applies Newton's method (full, undamped steps, as upstream)
+% to the nonlinear unconfined seepage problem.
 %
 % When a DFGMRES / HYPRE solver object is supplied the tangent system is
-% solved iteratively (with IJV pattern-reuse, deflation, and damping
-% analogous to NEWTON.newton).  Otherwise the classical backslash (\) path
-% is used as a fallback.
+% solved iteratively (with IJV pattern-reuse and deflation).  Otherwise
+% the classical backslash (\) path is used as a fallback.
 %
 % INPUT ARGUMENTS:
 %   pw_init    - Initial pressure field (1 x n_n).
@@ -54,11 +53,11 @@ status_msg = 'unknown';
 last_progress_chars = 0;
 linear_iters_total = 0;
 t_newton_start = tic;
-norm_ref = max(1, norm(pw_init));
+norm_ref = norm(pw_init);     % Upstream criterion: norm(dp) / norm(pw_init).
+if norm_ref == 0
+    norm_ref = 1;             % Guard only the degenerate zero initial field.
+end
 rel_update = NaN;
-
-% Damping parameters (same style as NEWTON.newton).
-it_damp_max = 10;
 
 % Pre-compute gravity gradient (constant across iterations).
 q2 = Bw * coord(2,:)';
@@ -127,44 +126,17 @@ while true
     end
 
     % ------------------------------------------------------------------
-    %  Damping (bisection on residual norm, analogous to damping_ALG5)
+    %  Update: undamped (full) Newton step, as in the upstream MATLAB
+    %  SEEPAGE.newton_flow.  No line search: a residual-norm bisection
+    %  that may return alpha = 0 stalls on the non-smooth relative
+    %  permeability (e.g. the Sloan 2013 example), and a zero step must
+    %  never be taken.
     % ------------------------------------------------------------------
-    criterion = norm(f(Q_w));
-    alpha     = 1;
-    it_damp   = 0;
+    alpha = 1;
+    pw = pw + dp;
 
-    while it_damp < it_damp_max
-        it_damp  = it_damp + 1;
-        pw_alpha = pw + alpha * dp;
-
-        % Residual at trial point.
-        pw_e_a   = reshape(pw_alpha(elem(:)), n_p, n_e);
-        pw_int_a = sum(repmat(HatP, 1, n_e) .* kron(pw_e_a, ones(1, n_q)));
-        perm_r_a = ones(1, n_int);
-        pa1 = (pw_int_a < eps_int) & (pw_int_a > 0);
-        perm_r_a(pa1) = pw_int_a(pa1) ./ eps_int(pa1);
-        perm_r_a(pw_int_a <= 0) = 0;
-
-        kappa_a = repmat(perm_r_a, dim, 1);
-        q3_a    = Bw * pw_alpha' + grho * kappa_a(:) .* q2;
-        f_a     = -Bw' * (wc2(:) .* q3_a);
-
-        if norm(f_a(Q_w)) < criterion
-            break;
-        end
-        alpha = alpha / 2;
-    end
-    if it_damp >= it_damp_max
-        alpha = 0;
-    end
-
-    % ------------------------------------------------------------------
-    %  Update
-    % ------------------------------------------------------------------
-    pw = pw + alpha * dp;
-
-    % Expand deflation basis on accepted steps.
-    if use_iterative && (alpha > 0)
+    % Expand deflation basis with the accepted increment.
+    if use_iterative
         linear_system_solver.expand_deflation_basis(dp(Q_w)');
     end
 

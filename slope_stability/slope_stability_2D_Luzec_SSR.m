@@ -140,9 +140,28 @@ pw_D(part1)=grho*(y1-coord(2,part1));
 pw_D(part2)=grho*(((y2-y1)/(x2-x1))*(coord(1,part2)-x1)+y1-coord(2,part2));
 pw_D(part3)=grho*(y2-coord(2,part3));
 
+% Linear solver for the seepage Newton iterations (scalar pressure problem),
+% set explicitly as in the 3D seepage drivers. 'DIRECT' (sparse backslash)
+% is the upstream MATLAB behaviour and needs no HYPRE build; for large meshes
+% 'DFGMRES_HYPRE_BOOMERAMG' can be used instead.
+seepage_solver_type = 'DIRECT';
+seepage_linear_solver_tolerance = 1e-8;
+seepage_linear_solver_maxit = 400;
+seepage_deflation_basis_tolerance = 1e-8;
+seepage_linear_solver_printing = 0;
+seepage_boomeramg_opts = struct('threads', 16, 'print_level', 0, ...
+    'use_as_preconditioner', true);
+seepage_solver = LINEAR_SOLVERS.set_linear_solver(seepage_solver_type, ...
+    seepage_linear_solver_tolerance, seepage_linear_solver_maxit, ...
+    seepage_deflation_basis_tolerance, seepage_linear_solver_printing, ...
+    Q_w, [], seepage_boomeramg_opts);
+
 % Computation on the pore pressure and its gradient
 [pw, grad_p, mater_sat]=SEEPAGE.seepage_problem_2D...
-    (coord,elem,Q_w,pw_D,grho,conduct0,HatP,DHatP1,DHatP2,WF);
+    (coord,elem,Q_w,pw_D,grho,conduct0,HatP,DHatP1,DHatP2,WF,seepage_solver);
+if ~isempty(strfind(upper(seepage_solver_type), 'BOOMERAMG'))
+    LINEAR_SOLVERS.hypre_boomeramg_clear();
+end
 
 % Saturation - a prescribed logical array indicating integration points
 %              where the body is saturated. If gamma_sat and gamma_unsat

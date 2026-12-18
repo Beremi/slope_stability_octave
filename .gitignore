@@ -16,15 +16,18 @@ slope_stability/**/*.mex
 slope_stability/**/*.mexa64
 
 # Local build artifacts
-bin/
-tmp/
+# (no trailing "/": a pattern ending in "/" matches only real directories,
+# not symlinks such as .octave_all -> /mnt/hdd/..., so these patterns
+# ignore both directories and symlinks)
+bin
+tmp
 octave-workspace
-benchmark_octave/results/
-benchmark_octave/local/
-benchmark_octave/build/
-.octave_all/
-.venv/
-benchmark_octave/benchmark_octave/
+benchmark_octave/results
+benchmark_octave/local
+benchmark_octave/build
+.octave_all
+.venv
+benchmark_octave/benchmark_octave
 
 # Generated activation script
 setup/activate_optimized_octave.sh
