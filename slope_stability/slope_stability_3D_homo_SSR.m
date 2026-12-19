@@ -157,9 +157,9 @@ profiler = PROFILING.Profiler();
 constitutive_matrix_builder.profiler = profiler;
 linear_system_solver.profiler = profiler;
 
-%% 5) Run SSR Continuation (Indirect Only)
+%% 5) Run SSR Continuation (Direct and Indirect)
 
-direct_on = 0;
+direct_on = 1;
 indirect_on = 1;
 
 if direct_on

@@ -14,7 +14,7 @@ end
   n_p=size(elem,1);           % number of nodes per element
 
   % penalty parameter dependent on the element size
-  eps=SEEPAGE.penalty_parameters_2D(coord,elem);
+  eps=SEEPAGE.penalty_parameters_2D(coord,elem,grho);
 
   % values of the penalization parameter at integration points
   eps_int=kron(eps,ones(1,n_q));
@@ -33,10 +33,11 @@ end
   % flow stiffness matrix: size(K_D)=(n_n, n_n)
   K_D = Bw'*D*Bw;     
   
-  % the right-hand side vector
+  % the right-hand side vector of the confined problem (as in 3D)
   wc2=[wc; wc];
-  q1=Bw*pw_D'; 
-  f=-Bw'*(wc2(:).*q1);
+  q1=Bw*pw_D'; q2=Bw*coord(2,:)';
+  q3=q1+grho*q2;
+  f=-Bw'*(wc2(:).*q3);
   
   % initialization of the pressure field
   pw_0=zeros(1,n_n);

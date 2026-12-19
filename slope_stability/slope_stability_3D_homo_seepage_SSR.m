@@ -93,9 +93,12 @@ part2=coord(1,:)>=x_bar;
 pw_D(part1)=grho*((y22/x_bar)*(x_bar-coord(1,part1))+y1+y21-coord(2,part1));
 pw_D(part2)=grho*(y1+y21-coord(2,part2));
 
+% Linear solver for the seepage Newton iterations (scalar pressure problem).
+% 'DIRECT' (sparse backslash) is the upstream MATLAB behaviour; for large
+% meshes 'DFGMRES_HYPRE_BOOMERAMG' (scalar, no nullspace) can be used instead.
 seepage_boomeramg_opts = struct('threads', 16, 'print_level', 0, ...
     'use_as_preconditioner', true);
-seepage_solver_type = 'DFGMRES_HYPRE_BOOMERAMG';
+seepage_solver_type = 'DIRECT';
 seepage_linear_solver_tolerance = 1e-6;
 seepage_linear_solver_maxit = 200;
 seepage_deflation_basis_tolerance = 1e-3;
@@ -174,10 +177,21 @@ profiler = PROFILING.Profiler();
 constitutive_matrix_builder.profiler = profiler;
 linear_system_solver.profiler = profiler;
 
-%% 6) Run SSR Continuation (Indirect Only)
+%% 6) Run SSR Continuation (Direct and Indirect)
 
 direct_on = 0;
 indirect_on = 1;
+
+if direct_on
+    fprintf('\n Direct continuation method\n');
+    tic;
+    [U2, lambda_hist2, omega_hist2, Umax_hist2] = CONTINUATION.SSR_direct_continuation(...
+        lambda_init, d_lambda_init, d_lambda_min, d_lambda_diff_scaled_min, step_max, ...
+        it_newt_max, it_damp_max, tol, r_min, K_elast, Q, f_V, ...
+        constitutive_matrix_builder, linear_system_solver.copy());
+    time_run = toc;
+    fprintf('Running_time = %f \n', time_run);
+end
 
 if indirect_on
     fprintf('\n Indirect continuation method\n');
@@ -200,6 +214,9 @@ profiler.print_summary();
 
 %% 7) Mechanical Results and Convergence
 
+if direct_on
+    plotter.add_solution('direct', U2, lambda_hist2, omega_hist2, Umax_hist2);
+end
 if indirect_on
     plotter.add_solution('indirect', U3, lambda_hist3, omega_hist3, Umax_hist3);
 end

@@ -2,7 +2,7 @@
 
 % Update the notebook first, then re-run scripts/sync_notebooks_to_m.py.
 
-%% 2D Homogeneous SSR with Surface Load (HYPRE + Profiler)
+%% 2D Homogeneous SSR with Surface Load (Profiler)
 
 %% Notes Before Running
 % - Activate local environment: `source setup/activate_optimized_octave.sh`
@@ -43,8 +43,8 @@ mat_props = [6, 45, 0, 40000, 0.3, 20, 20];
 traction_normal = -50;
 
 % Geometrical parameters
-x1 = 15;               % Length of the body in front of the slope
-x3 = 15;               % Length of the body behind the slope
+x1 = 15;               % Length of the body behind the slope (crest side)
+x3 = 15;               % Length of the body in front of the slope (toe side)
 y1 = 10;               % Height of the body below the slope
 y2 = 10;               % Height of the slope
 beta = 45 * pi / 180;  % Slope angle
@@ -152,9 +152,10 @@ it_damp_max = 10;
 tol = 1e-4;
 r_min = 1e-4;
 
-% Linear solver settings (HYPRE BoomerAMG + DFGMRES)
+% Linear solver settings: 'DIRECT' as in MATLAB; 'DFGMRES_HYPRE_BOOMERAMG'
+% (BoomerAMG + DFGMRES) can be used instead for large meshes.
 % agmg folder is baked into LINEAR_SOLVERS.set_linear_solver
-solver_type = 'DFGMRES_HYPRE_BOOMERAMG';
+solver_type = 'DIRECT';
 
 linear_solver_tolerance = 1e-1;
 linear_solver_maxit = 100;

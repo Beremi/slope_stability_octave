@@ -35,6 +35,13 @@ mat_props = [15, 30,  0, 10000, 0.33, 19, 19;  % Cover layer
     10, 35,  0, 50000, 0.30, 21, 21;  % Relatively weak foundation
     18, 32,  0, 20000, 0.33, 20, 20]; % General slope mass
 
+% Available SSR_hetero*.h5 meshes (nodes / elements):
+%   SSR_hetero_uni.h5:    24644 / 15811
+%   SSR_hetero_ada_L1.h5: 27605 / 18419
+%   SSR_hetero_ada_L2.h5: 49797 / 33935
+%   SSR_hetero_ada_L3.h5: 90629 / 62795
+%   SSR_hetero_ada_L4.h5: 166394 / 117200
+%   SSR_hetero_ada_L5.h5: 309064 / 220663
 file_path = 'meshes/SSR_hetero_ada_L1.h5';
 
 %% 2) Reference Element Data and Mesh Load
@@ -120,10 +127,21 @@ profiler = PROFILING.Profiler();
 constitutive_matrix_builder.profiler = profiler;
 linear_system_solver.profiler = profiler;
 
-%% 5) Run SSR Continuation (Indirect Only)
+%% 5) Run SSR Continuation (Direct and Indirect)
 
 direct_on = 0;
 indirect_on = 1;
+
+if direct_on
+    fprintf('\n Direct continuation method\n');
+    tic;
+    [U2, lambda_hist2, omega_hist2, Umax_hist2] = CONTINUATION.SSR_direct_continuation(...
+        lambda_init, d_lambda_init, d_lambda_min, d_lambda_diff_scaled_min, step_max, ...
+        it_newt_max, it_damp_max, tol, r_min, K_elast, Q, f_V, ...
+        constitutive_matrix_builder, linear_system_solver.copy());
+    time_run = toc;
+    fprintf('Running_time = %f \n', time_run);
+end
 
 if indirect_on
     fprintf('\n Indirect continuation method\n');
@@ -146,6 +164,9 @@ profiler.print_summary();
 
 %% 6) Mechanical Results and Convergence
 
+if direct_on
+    plotter.add_solution('direct', U2, lambda_hist2, omega_hist2, Umax_hist2);
+end
 if indirect_on
     plotter.add_solution('indirect', U3, lambda_hist3, omega_hist3, Umax_hist3);
 end

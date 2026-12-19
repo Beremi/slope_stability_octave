@@ -44,7 +44,9 @@ fprintf('Graphics toolkit: %s\n', graphics_toolkit());
 %% The main input data
 
 % elem_type - type of finite elements; available choices: 'P1', 'P2', 'P4'
-elem_type='P1';
+% (the Newton iteration for the unconfined seepage need not converge for
+% 'P1' on this mesh; 'P4' is the default)
+elem_type='P4';
 
 % Davis_type - choice of Davis' approach; available choices: 'A','B','C'
 Davis_type='B';
@@ -74,8 +76,8 @@ k = [1.0   % Subdomain 1 - slope+foundation
     1.0]; % Subdomain 2 - weaked foundation layer
 
 % Geometrical parameters
-x1 = 15 ;         % length of the body in front of the slope
-x3 = 20 ;         % length of the body behind the slope
+x1 = 15 ;         % length of the body behind the slope (crest side)
+x3 = 20 ;         % length of the body in front of the slope (toe side)
 y11=6.75;         % height of the foundation below the weak layer
 y12=0.5;          % thickness of the weak layer
 y13=0.75;         % height of the foundation above the weak layer
@@ -223,7 +225,7 @@ r_min = 1e-4;                   % Basic minimal regularization of the stiffness 
 %% Defining linear solver
 
 % agmg folder is baked into LINEAR_SOLVERS.set_linear_solver
-solver_type = 'DFGMRES_HYPRE_BOOMERAMG'; % Type of solver: "DIRECT", "DFGMRES_ICHOL", "DFGMRES_AGMG", "DFGMRES_HYPRE_BOOMERAMG"
+solver_type = 'DIRECT'; % Type of solver: "DIRECT", "DFGMRES_ICHOL", "DFGMRES_AGMG", "DFGMRES_HYPRE_BOOMERAMG"
 
 linear_solver_tolerance = 1e-1;
 linear_solver_maxit = 100;

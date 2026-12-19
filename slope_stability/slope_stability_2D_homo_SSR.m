@@ -2,12 +2,12 @@
 
 % Update the notebook first, then re-run scripts/sync_notebooks_to_m.py.
 
-%% 2D Homogeneous SSR (HYPRE + Profiler)
+%% 2D Homogeneous SSR (Profiler)
 
 %% Notes Before Running
 % - Activate local environment: `source setup/activate_optimized_octave.sh`
 % - In Jupyter, select kernel **Octave (local-rsb)**
-% - This notebook keeps the original workflow but uses reduced continuation limits for interactive runtime.
+% - The parameters are those of the MATLAB driver `slope_stability_2D_homo_SSR.m`.
 
 %plot -f png -r 600
 % Load sparsersb for multithreaded sparse matrix-vector products
@@ -45,7 +45,7 @@ beta = 45 * pi / 180;
 x2 = y2 / tan(beta);
 
 % Mesh parameter
-h = 1 / 4;
+h = 1;
 
 %% 2) Reference Element Data and Mesh Build
 
@@ -113,21 +113,22 @@ f_V = ASSEMBLY.vector_volume_2D(elem, coord, f_V_int, HatP, WEIGHT);
 
 % Continuation parameters
 lambda_init = 0.9;
-d_lambda_init = 0.05;
+d_lambda_init = 0.1;
 d_lambda_min = 1e-5;
 d_lambda_diff_scaled_min = 0.001;
-omega_max_stop = 5e3;    % Reduced for notebook runtime (script uses 7e7)
-step_max = 100;            % Reduced for notebook runtime (script uses 100)
+omega_max_stop = 7e7;
+step_max = 100;            % Maximum number of continuation steps
 
 % Newton parameters
-it_newt_max = 30;
+it_newt_max = 50;
 it_damp_max = 10;
 tol = 1e-4;
 r_min = 1e-4;
 
-% Linear solver settings (HYPRE BoomerAMG + DFGMRES)
+% Linear solver settings: 'DIRECT' as in MATLAB; 'DFGMRES_HYPRE_BOOMERAMG'
+% (BoomerAMG + DFGMRES) can be used instead for large meshes.
 % agmg folder is baked into LINEAR_SOLVERS.set_linear_solver
-solver_type = 'DFGMRES_HYPRE_BOOMERAMG';
+solver_type = 'DIRECT';
 
 linear_solver_tolerance = 1e-1;
 linear_solver_maxit = 100;

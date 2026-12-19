@@ -204,15 +204,15 @@ f_V=ASSEMBLY.vector_volume_2D(elem,coord,f_V_int,HatP,WEIGHT);
 %% Input parameters for the continuation methods
 
 lambda_init = 0.7;              % Initial lower bound of lambda
-d_lambda_init = 0.05;            % Initial increment of lambda
+d_lambda_init = 0.1;             % Initial increment of lambda
 d_lambda_min = 1e-5;            % Minimal increment of lambda
-d_lambda_diff_scaled_min = 0.01;% Minimal rate of increment of lambda
+d_lambda_diff_scaled_min = 0.001;% Minimal rate of increment of lambda
 omega_max_stop = 1e10;           % Maximum omega, then stop
 step_max = 100;                 % Maximum number of continuation steps
 
 %% Input parameters for Newton's solvers
 
-it_newt_max = 30;               % Number of Newton's iterations
+it_newt_max = 50;               % Number of Newton's iterations
 it_damp_max = 10;               % Number of iterations within line search
 tol = 1e-5;                     % Relative tolerance for Newton's solvers
 r_min = 1e-4;                   % Basic minimal regularization of the stiffness matrix
@@ -220,7 +220,7 @@ r_min = 1e-4;                   % Basic minimal regularization of the stiffness 
 %% Defining linear solver
 
 % agmg folder is baked into LINEAR_SOLVERS.set_linear_solver
-solver_type = 'DFGMRES_HYPRE_BOOMERAMG'; % Type of solver: "DIRECT", "DFGMRES_ICHOL", "DFGMRES_AGMG", "DFGMRES_HYPRE_BOOMERAMG"
+solver_type = 'DIRECT'; % Type of solver: "DIRECT", "DFGMRES_ICHOL", "DFGMRES_AGMG", "DFGMRES_HYPRE_BOOMERAMG"
 
 linear_solver_tolerance = 1e-1;
 linear_solver_maxit = 100;

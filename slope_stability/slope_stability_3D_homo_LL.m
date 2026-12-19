@@ -29,6 +29,13 @@ fprintf('Graphics toolkit: %s\n', graphics_toolkit());
 elem_type = 'P2';
 Davis_type = 'B';
 mat_props = [6, 45, 0, 40000, 0.3, 20, 20];
+% Available LL_homo*.h5 meshes (nodes / elements):
+%   LL_homo_uni.h5:    25415 / 15770
+%   LL_homo_ada_L1.h5: 26273 / 16813
+%   LL_homo_ada_L2.h5: 47383 / 32366
+%   LL_homo_ada_L3.h5: 89968 / 63277
+%   LL_homo_ada_L4.h5: 172392 / 123529
+%   LL_homo_ada_L5.h5: 334271 / 242871
 file_path = 'meshes/LL_homo_ada_L1.h5';
 
 %% 2) Reference Element Data and Mesh Load
@@ -81,7 +88,7 @@ plotter.set_strain_data(B, Xi);
 
 d_t_min = 1e-3;
 step_max = 100;
-LL_omega_max = 5100;
+LL_omega_max = 4900;
 
 it_newt_max = 200;
 it_damp_max = 10;

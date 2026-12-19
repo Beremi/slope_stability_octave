@@ -157,7 +157,7 @@ while true
         warning('Seepage Newton produced NaN update norm.');
         break;
     end
-    if it > it_max
+    if it >= it_max
         status_msg = 'max_iterations';
         warning('Seepage Newton does not converge.');
         break;

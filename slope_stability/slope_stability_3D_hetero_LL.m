@@ -33,6 +33,13 @@ mat_props = [15, 30,  0, 10000, 0.33, 19, 19;  % Cover layer
     10, 35,  0, 50000, 0.30, 21, 21;  % Relatively weak foundation
     18, 32,  0, 20000, 0.33, 20, 20]; % General slope mass
 
+% Available LL_hetero*.h5 meshes (nodes / elements):
+%   LL_hetero_uni.h5:    23990 / 15356
+%   LL_hetero_ada_L1.h5: 35867 / 22516
+%   LL_hetero_ada_L2.h5: 57637 / 36504
+%   LL_hetero_ada_L3.h5: 102892 / 67618
+%   LL_hetero_ada_L4.h5: 191637 / 131390
+%   LL_hetero_ada_L5.h5: 351693 / 246074
 file_path = 'meshes/LL_hetero_ada_L1.h5';
 
 %% 2) Reference Element Data and Mesh Load

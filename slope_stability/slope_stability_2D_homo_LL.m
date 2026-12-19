@@ -63,8 +63,8 @@ Davis_type = 'B';
 mat_props = [6, 45, 0, 40000, 0.3, 20, 20];
 
 % Geometrical parameters
-x1 = 15;         % Length of the body in front of the slope
-x3 = 15;         % Length of the body behind the slope
+x1 = 15;         % Length of the body behind the slope (crest side)
+x3 = 15;         % Length of the body in front of the slope (toe side)
 y1 = 10;         % Height of the body below the slope
 y2 = 10;         % Height of the slope
 beta = pi/4;     % Slope angle
@@ -165,7 +165,7 @@ r_min = 1e-4;                   % Basic minimal regularization of the stiffness 
 %% Defining linear solver
 
 % agmg folder is baked into LINEAR_SOLVERS.set_linear_solver
-solver_type = 'DFGMRES_HYPRE_BOOMERAMG'; % Type of solver: "DIRECT", "DFGMRES_ICHOL", "DFGMRES_AGMG", "DFGMRES_HYPRE_BOOMERAMG"
+solver_type = 'DIRECT'; % Type of solver: "DIRECT", "DFGMRES_ICHOL", "DFGMRES_AGMG", "DFGMRES_HYPRE_BOOMERAMG"
 
 linear_solver_tolerance = 1e-1;
 linear_solver_maxit = 100;

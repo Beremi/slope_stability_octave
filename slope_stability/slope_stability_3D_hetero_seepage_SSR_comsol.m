@@ -25,7 +25,11 @@
 pkg load sparsersb;
 
 % Configure toolkit for both GUI and headless Jupyter environments.
-graphics_toolkit('qt');
+try
+    graphics_toolkit('qt');
+catch
+    graphics_toolkit('gnuplot');
+end
 set(0, 'defaultfigurevisible', 'off');
 
 fprintf('Working directory: %s\n', pwd);
@@ -74,7 +78,14 @@ N_h = 1;
 % local basis functions and their derivatives
 [HatP, DHatP1, DHatP2, DHatP3] = ASSEMBLY.local_basis_volume_3D(elem_type, Xi);
 
-% Mesh file
+% Available comsol_mesh*.h5 meshes (nodes / elements):
+%   comsol_mesh.h5: 80226 / 55895
+%
+% Alternative slope_with_waterlevels_concave*.h5 family (nodes / elements):
+%   slope_with_waterlevels_concave.h5:    106520 / 72673
+%   slope_with_waterlevels_concave_L2.h5:  69733 / 48205
+%   slope_with_waterlevels_concave_L3.h5: 244609 / 174745
+%   slope_with_waterlevels_concave_L4.h5: 473420 / 339843
 file_path = 'meshes/comsol_mesh.h5';
 [coord, elem, surf, Q, material, triangle_labels] = MESH.load_mesh_P2(file_path, 1);
 
@@ -119,10 +130,12 @@ grho = 9.81;
 % Boundary conditions from COMSOL-labeled surfaces
 [Q_w, pw_D] = MESH.seepage_boundary_3D_hetero_comsol(coord, surf, triangle_labels, grho);
 
-% Set up iterative solver for the seepage problem (scalar BoomerAMG, no nullspace)
+% Linear solver for the seepage Newton iterations (scalar pressure problem).
+% 'DIRECT' (sparse backslash) is the upstream MATLAB behaviour; for large
+% meshes 'DFGMRES_HYPRE_BOOMERAMG' (scalar, no nullspace) can be used instead.
 seepage_boomeramg_opts = struct('threads', 16, 'print_level', 0, ...
     'use_as_preconditioner', true);
-seepage_solver_type = 'DFGMRES_HYPRE_BOOMERAMG';
+seepage_solver_type = 'DIRECT';
 seepage_linear_solver_tolerance = 1e-6;
 seepage_linear_solver_maxit = 200;
 seepage_deflation_basis_tolerance = 1e-3;
@@ -163,8 +176,8 @@ materials = cellfun(@(x) cell2struct(num2cell(x), fields, 2), num2cell(mat_props
 [K_elast, B, WEIGHT, DPhi1_out, DPhi2_out, DPhi3_out] = ASSEMBLY.elastic_stiffness_matrix_3D(
     elem, coord, shear, bulk, DHatP1, DHatP2, DHatP3, WF);
 
-% Volume forces at integration points: mechanical-only baseline
-f_V_int = [zeros(1, n_int); -gamma; zeros(1, n_int)];
+% Volume forces at integration points: seepage gradient + gravity
+f_V_int = [-grad_p(1,:); -grad_p(2,:)-gamma; -grad_p(3,:)];
 f_V = ASSEMBLY.vector_volume_3D(elem, coord, f_V_int, HatP, WEIGHT);
 
 % Attach strain data to the plotter for later slice visualisation.
@@ -176,9 +189,9 @@ plotter.set_strain_data(B, Xi);
 lambda_init = 1.0;
 d_lambda_init = 0.1;
 d_lambda_min = 1e-5;
-d_lambda_diff_scaled_min = 0.01;
-omega_max_stop = 6e7;    % Maximum omega, then stop (notebook runtime)
-step_max = 100;           % Maximum number of continuation steps (notebook runtime)
+d_lambda_diff_scaled_min = 0.005;
+omega_max_stop = 3.407e8; % Maximum omega, then stop
+step_max = 100;           % Maximum number of continuation steps
 
 % Newton parameters
 it_newt_max = 50;

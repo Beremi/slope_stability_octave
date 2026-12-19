@@ -14,7 +14,11 @@
 pkg load sparsersb;
 
 % Configure toolkit for both GUI and headless Jupyter environments.
-graphics_toolkit('qt');
+try
+    graphics_toolkit('qt');
+catch
+    graphics_toolkit('gnuplot');
+end
 set(0, 'defaultfigurevisible', 'off');
 
 fprintf('Working directory: %s\n', pwd);
@@ -52,7 +56,7 @@ k = [1; 1; 1; 1];
 %   slope_with_waterlevels_concave_L2.h5:  69733 / 48205
 %   slope_with_waterlevels_concave_L3.h5: 244609 / 174745
 %   slope_with_waterlevels_concave_L4.h5: 473420 / 339843
-file_path = 'meshes/slope_with_waterlevels_concave_L2.h5';
+file_path = 'meshes/slope_with_waterlevels_concave.h5';
 [coord, elem, surf, Q, material_identifier, triangle_labels] = ...
     MESH.load_mesh_gmsh_waterlevels(file_path);
 
@@ -92,10 +96,12 @@ grho = 9.81;
 % Dirichlet boundary conditions for seepage (problem dependent)
 [Q_w, pw_D] = MESH.seepage_boundary_3D_hetero(coord, surf, triangle_labels, grho);
 
-% Set up iterative solver for seepage (scalar BoomerAMG, no nullspace)
+% Linear solver for the seepage Newton iterations (scalar pressure problem).
+% 'DIRECT' (sparse backslash) is the upstream MATLAB behaviour; for large
+% meshes 'DFGMRES_HYPRE_BOOMERAMG' (scalar, no nullspace) can be used instead.
 seepage_boomeramg_opts = struct('threads', 16, 'print_level', 0, ...
     'use_as_preconditioner', true);
-seepage_solver_type = 'DFGMRES_HYPRE_BOOMERAMG';
+seepage_solver_type = 'DIRECT';
 seepage_linear_solver_tolerance = 1e-6;
 seepage_linear_solver_maxit = 200;
 seepage_deflation_basis_tolerance = 1e-3;
@@ -147,9 +153,9 @@ plotter.set_strain_data(B, Xi);
 lambda_init = 0.7;
 d_lambda_init = 0.1;
 d_lambda_min = 1e-5;
-d_lambda_diff_scaled_min = 0.01
-omega_max_stop = 2e7;           % Maximum omega, then stop (notebook runtime)
-step_max = 100;                 % Maximum number of continuation steps (notebook runtime)
+d_lambda_diff_scaled_min = 0.005;
+omega_max_stop = 7e7;           % Maximum omega, then stop
+step_max = 100;                 % Maximum number of continuation steps
 
 % Newton parameters
 it_newt_max = 50;

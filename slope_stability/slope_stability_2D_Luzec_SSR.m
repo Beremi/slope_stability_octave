@@ -2,7 +2,7 @@
 
 % Update the notebook first, then re-run scripts/sync_notebooks_to_m.py.
 
-%% Heterogeneous slope in Doubrava-Kozinec and its stability (SSR methods)
+%% Heterogeneous river embankment in Luzec and its stability (SSR methods)
 
 %% Notes Before Running
 % - Activate local environment: `source setup/activate_optimized_octave.sh`
@@ -23,7 +23,7 @@ set(0, 'defaultfigurevisible', 'off');
 fprintf('Working directory: %s\n', pwd);
 fprintf('Graphics toolkit: %s\n', graphics_toolkit());
 
-%% Heterogeneous slope in Doubrava-Kozinec and its stability (SSR methods)
+%% Heterogeneous river embankment in Luzec and its stability (SSR methods)
 
 % =========================================================================
 %
@@ -218,7 +218,7 @@ r_min = 1e-4;                   % Basic minimal regularization of the stiffness 
 %% Defining linear solver
 
 % agmg folder is baked into LINEAR_SOLVERS.set_linear_solver
-solver_type = 'DFGMRES_HYPRE_BOOMERAMG'; % Type of solver: "DIRECT", "DFGMRES_ICHOL", "DFGMRES_AGMG", "DFGMRES_HYPRE_BOOMERAMG"
+solver_type = 'DIRECT'; % Type of solver: "DIRECT", "DFGMRES_ICHOL", "DFGMRES_AGMG", "DFGMRES_HYPRE_BOOMERAMG"
 
 linear_solver_tolerance = 1e-1;
 linear_solver_maxit = 100;
