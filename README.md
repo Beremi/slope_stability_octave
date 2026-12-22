@@ -325,7 +325,9 @@ The technical report [Slope Stability in Matlab, version 1.0.0 (PDF)](docs/techn
 
 This GNU Octave implementation and the MATLAB code [sysala/slope_stability](https://github.com/sysala/slope_stability) together form the software *Slope Stability in Matlab*, version 1.0.0. Please cite it as follows.
 
-Stanislav Sysala, Michal Béreš, Tomáš Luber and Simona Bérešová. *Slope Stability in Matlab*, version 1.0.0 [software], 2026. https://github.com/sysala/slope_stability/releases/tag/v1.0.0
+Stanislav Sysala, Michal Béreš, Tomáš Luber and Simona Bérešová. *Slope Stability in Matlab*, version 1.0.0 [software], 21 December 2026. Zenodo, [doi:10.5281/zenodo.25492215](https://doi.org/10.5281/zenodo.25492215). https://github.com/sysala/slope_stability/releases/tag/v1.0.0
+
+**Version 1.0.0 is dated 21 December 2026.** This is the date of the final version of the software, archived on that day at Zenodo under the DOI above.
 
 ```bibtex
 @software{slope_stability_1_0_0,
@@ -333,6 +335,9 @@ Stanislav Sysala, Michal Béreš, Tomáš Luber and Simona Bérešová. *Slope S
   title   = {Slope Stability in Matlab},
   version = {1.0.0},
   year    = {2026},
+  month   = dec,
+  date    = {2026-12-21},
+  doi     = {10.5281/zenodo.25492215},
   url     = {https://github.com/sysala/slope_stability/releases/tag/v1.0.0}
 }
 ```
