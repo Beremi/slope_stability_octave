@@ -315,6 +315,43 @@ These codes are focused on the solution of slope stability problems in 2D and 3D
 
 ---
 
+## Numerical changes since v1.0.0
+
+The five limit-load examples use Newton tolerance `1e-6` and allow 200
+history entries including the origin. The second argument of
+`CONTINUATION.LL_indirect_continuation` is now `slope_tol`. If you maintain a
+custom driver, replace the former absolute increment threshold `d_t_min`
+with a relative slope threshold (default `5e-3`). Set it to zero to
+disable plateau detection. If the run reaches a work or state limit first,
+interpret the last factor as the value at the reported work. The curve
+may still be rising.
+
+Each accepted step prints the slope `(delta_t / delta_omega) * (omega / t)`.
+A linear response through the origin has slope one. The plateau test uses
+the magnitude of the slope so a large decrease cannot trigger it.
+The log also gives `t_check = F' * V / (f' * V)`, with forces and the
+displacement increment `V` restricted to free components. The difference
+`t_check - t` measures residual work per unit of external work. A persistent
+gap near the plateau warrants a tighter tolerance check. This diagnostic
+does not bound the error in the limit load. The history still records the
+Newton factor `t`.
+
+The P1, P2 and P4 boundary edges now pair each set of edge nodes with
+its own vertices. Recompute the Franz dam and Lužec seepage solutions
+if you used v1.0.0. The mesh loaders also use coordinate roundoff to
+identify the fixed base and roller sides, which frees interior nodes
+that were constrained in the Kozinec and Lužec meshes.
+
+Run the regression checks from the `slope_stability/` directory.
+
+```matlab
+addpath('scripts')
+test_LL_continuation
+test_mesh_boundaries_2D
+```
+
+---
+
 ## 📄 Technical report
 
 The technical report [Slope Stability in Matlab, version 1.0.0 (PDF)](docs/technical_report_v1.0.0.pdf) describes the methods, the use of the software and all benchmarks. It also documents the validation against COMSOL Multiphysics and the comparison of the MATLAB and GNU Octave implementations.

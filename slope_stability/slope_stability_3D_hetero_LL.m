@@ -88,13 +88,13 @@ plotter.set_strain_data(B, Xi);
 
 %% 4) Continuation, Newton, and Linear Solver Parameters
 
-d_t_min = 1e-3;
-step_max = 100;
+slope_tol = 5e-3;              % Stop when the relative load-work slope is below this value.
+step_max = 200;
 LL_omega_max = 8e7;
 
 it_newt_max = 200;
 it_damp_max = 10;
-tol = 1e-4;
+tol = 1e-6;
 r_min = 1e-4;
 
 % agmg folder is baked into LINEAR_SOLVERS.set_linear_solver
@@ -138,7 +138,7 @@ d_omega_ini = omega_el / 2;
 U_elast = U_elast / 2;
 
 [U, t_hist, omega_hist, U_max_hist] = CONTINUATION.LL_indirect_continuation(...
-    d_omega_ini, d_t_min, step_max, LL_omega_max, ...
+    d_omega_ini, slope_tol, step_max, LL_omega_max, ...
     it_newt_max, it_damp_max, tol, r_min, K_elast, U_elast, Q, f, ...
     constitutive_matrix_builder, linear_system_solver.copy());
 
